@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Veil — A temporary anonymous space for conversations that truly matter." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Veil — Some conversations matter more.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* ── Landing Page Specific Styles ── */
+
+    /* Hero Section */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      min-height: 100dvh;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      background: rgba(255,255,255,0.02);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.2s forwards;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue);
+      animation: blink 2s ease infinite;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 8vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.35s forwards;
+    }
+
+    .hero-title span {
+      display: block;
+      background: linear-gradient(135deg, #fff 30%, rgba(255,255,255,0.5) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-title .accent {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple), #ec4899);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      color: var(--text-secondary);
+      max-width: 460px;
+      line-height: 1.65;
+      margin-bottom: 48px;
+      font-weight: 400;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.5s forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 320px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.65s forwards;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+      font-size: 1rem;
+      padding: 17px 28px;
+    }
+
+    .hero-footer {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      white-space: nowrap;
+      opacity: 0;
+      animation: fadeIn 1s ease 1s forwards;
+    }
+
+    .hero-footer span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-footer span::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    /* Feature Pills */
+    .features-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 44px;
+      max-width: 500px;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.8s forwards;
+    }
+
+    .feature-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .feature-pill svg {
+      width: 13px;
+      height: 13px;
+      color: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    /* Logo */
+    .logo {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+      z-index: 100;
+      opacity: 0;
+      animation: fadeIn 0.7s ease 0.1s forwards;
+    }
+
+    .logo .dot {
+      color: var(--accent-blue);
+    }
+
+    /* ── Modal: Create Room ── */
+    .modal-tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.04);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .modal-tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .modal-tab.active {
+      background: rgba(255,255,255,0.08);
+      color: var(--text-primary);
+    }
+
+    /* Purpose Grid */
+    .purpose-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .purpose-card {
+      padding: 14px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .purpose-card:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-glass);
+    }
+
+    .purpose-card.selected {
+      border-color: var(--purpose-accent, var(--accent-blue));
+      background: rgba(79, 142, 247, 0.07);
+      box-shadow: 0 0 0 1px var(--purpose-accent, var(--accent-blue)) inset;
+    }
+
+    .purpose-card .purpose-icon {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .purpose-card .purpose-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .purpose-card .purpose-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* Room code display */
+    .room-code-display {
+      background: rgba(79, 142, 247, 0.06);
+      border: 1px solid rgba(79, 142, 247, 0.2);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .room-code-display .code-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .room-code-display .code-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: 0.25em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .room-code-display .copy-hint {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Input group */
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .input-group .input { flex: 1; }
+
+    /* Timer info */
+    .timer-options {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .timer-option {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .timer-option.active {
+      border-color: rgba(79, 142, 247, 0.5);
+      background: rgba(79, 142, 247, 0.08);
+      color: var(--accent-blue);
+    }
+
+    /* Animated gradient border for primary button */
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .btn-primary {
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite;
+    }
+
+    /* Scroll animation for hero bottom indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.2s forwards;
+    }
+
+    .scroll-hint .arrow {
+      width: 1px;
+      height: 30px;
+      background: linear-gradient(to bottom, var(--text-muted), transparent);
+      animation: float 2s ease-in-out infinite;
+    }
+
+    /* Demo mode banner */
+    .demo-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(90deg, rgba(245,158,11,0.15), rgba(245,158,11,0.08));
+      border-bottom: 1px solid rgba(245,158,11,0.2);
+      padding: 10px 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: rgba(245,158,11,0.9);
+      z-index: 500;
+      backdrop-filter: blur(12px);
+    }
+
+    .demo-banner a {
+      color: #f59e0b;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Glow divider */
+    .glow-line {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+      margin: 0 auto 36px;
+      opacity: 0;
+      animation: fadeIn 1s ease 0.9s forwards;
+    }
+
+    @media (max-width: 480px) {
+      .purpose-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .timer-options { gap: 6px; }
+      .hero-footer { flex-wrap: wrap; justify-content: center; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Page Loader ── -->
+  <div id="page-loader">
+    <div class="loader-logo text-gradient">veil</div>
+    <div class="loader-bar">
+      <div class="loader-progress"></div>
+    </div>
+    <p style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Preparing your space…</p>
+  </div>
+
+  <!-- ── Toast Container ── -->
+  <div id="toast-container"></div>
+
+  <!-- ── Animated Background ── -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- ── Logo ── -->
+  <div class="logo">veil<span class="dot">.</span></div>
+
+  <!-- ── Demo Mode Banner (shown if Supabase not configured) ── -->
+  <div class="demo-banner hidden" id="demo-banner">
+    ⚡ Running in <strong>Demo Mode</strong> — messages are local only.
+    <a href="#setup" onclick="return false;">Configure Supabase</a> for full real-time.
+  </div>
+
+  <!-- ── Hero Section ── -->
+  <main class="page" id="main-page">
+    <section class="hero" id="hero">
+
+      <div class="hero-eyebrow">
+        Anonymous · Temporary · Meaningful
+      </div>
+
+      <h1 class="hero-title">
+        <span>Some conversations</span>
+        <span class="accent">matter more.</span>
+      </h1>
+
+      <p class="hero-sub">
+        A temporary anonymous space for the conversations you've been afraid to have.
+        No identity. No record. Just honesty.
+      </p>
+
+      <div class="glow-line"></div>
+
+      <div class="features-row">
+        <div class="feature-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Fully Anonymous
+        </div>
+        <div class="feature-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Auto-Expiring
+        </div>
+        <div class="feature-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.05"/></svg>
+          Real-Time
+        </div>
+        <div class="feature-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          No Storage
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" id="btn-create">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create Room
+        </button>
+        <button class="btn btn-ghost btn-lg" id="btn-join">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Join Room
+        </button>
+      </div>
+
+      <div class="hero-footer">
+        <span>End-to-end anonymous</span>
+        <span>No accounts needed</span>
+        <span>Messages self-destruct</span>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: CREATE ROOM
+  ═══════════════════════════════════════════════ -->
+  <div class="modal-backdrop" id="modal-create">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-create-title">
+
+      <!-- Step 1: Choose Purpose -->
+      <div id="step-purpose" class="modal-step">
+        <h2 class="modal-title" id="modal-create-title">What do you need to talk about?</h2>
+        <p class="modal-desc">Choose the nature of your conversation. This shapes the room's atmosphere.</p>
+
+        <div class="purpose-grid" id="purpose-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div class="label">Room Duration</div>
+          <div class="timer-options">
+            <button class="timer-option" data-minutes="30">30 min</button>
+            <button class="timer-option active" data-minutes="60">1 hr</button>
+            <button class="timer-option" data-minutes="120">2 hr</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost w-full" id="cancel-create">Cancel</button>
+          <button class="btn btn-primary w-full" id="confirm-purpose" disabled>Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Room Code Display -->
+      <div id="step-code" class="modal-step hidden">
+        <h2 class="modal-title">Your room is ready</h2>
+        <p class="modal-desc">Share this code with who you want to talk to. Only they can join.</p>
+
+        <div class="room-code-display" id="code-display">
+          <div class="code-label">Room Code</div>
+          <div class="code-value" id="generated-code">—</div>
+          <div class="copy-hint">Tap to copy</div>
+        </div>
+
+        <div style="margin-bottom:20px; padding:12px 14px; border:1px solid var(--border); border-radius:var(--radius-md); background:rgba(255,255,255,0.02);">
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Conversation purpose</div>
+          <div style="font-size:0.9rem; font-weight:600;" id="selected-purpose-label">—</div>
+        </div>
+
+        <div style="margin-bottom:20px; padding:12px 14px; border:1px solid rgba(239,68,68,0.2); border-radius:var(--radius-md); background:rgba(239,68,68,0.04);">
+          <div style="font-size:0.78rem; color:rgba(239,68,68,0.7);">⏱ Room expires in <strong id="expiry-label">—</strong>. All messages will be deleted.</div>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost" id="back-to-purpose" style="min-width:90px;">← Back</button>
+          <button class="btn btn-primary w-full" id="enter-room-btn">Enter Room →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: JOIN ROOM
+  ═══════════════════════════════════════════════ -->
+  <div class="modal-backdrop" id="modal-join">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-join-title">
+      <h2 class="modal-title" id="modal-join-title">Enter room code</h2>
+      <p class="modal-desc">Type the 5-character code you received. Codes are case-insensitive.</p>
+
+      <div style="margin-bottom:20px;">
+        <input
+          type="text"
+          class="input input-code"
+          id="join-code-input"
+          placeholder="K8X92"
+          maxlength="5"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+      </div>
+
+      <div id="join-error" style="display:none; padding:10px 14px; border-radius:var(--radius-md); background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); font-size:0.85rem; color:var(--danger); margin-bottom:16px;"></div>
+
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost w-full" id="cancel-join">Cancel</button>
+        <button class="btn btn-primary w-full" id="confirm-join">
+          <span id="join-btn-text">Join Room</span>
+          <div class="spinner hidden" id="join-spinner"></div>
+        </button>
+      </div>
+
+      <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border); font-size:0.78rem; color:var(--text-muted); text-align:center; line-height:1.5;">
+        You'll receive an anonymous name automatically.<br>No account needed.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Scripts ── -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="app.js"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    /* ──────────────────────────────────────────────
+       Landing Page Controller
+    ────────────────────────────────────────────── */
+    (function() {
+      'use strict';
+
+      // ── Aliases ──
+      const { generateAnonymousName, generateRoomCode, ParticleSystem, Toast, Session, hideLoader, copyToClipboard, formatTimeRemaining, DemoStore } = window.VeilApp;
+      const DB = window.SupabaseDB;
+
+      // ── State ──
+      let selectedPurpose = null;
+      let selectedMinutes = 60;
+      let generatedCode   = null;
+      let isDemo          = false;
+
+      const PURPOSES = [
+        { id: 'advice',       icon: '💡', name: 'Advice',           desc: 'Seek guidance',       color: '#4f8ef7' },
+        { id: 'confession',   icon: '🤍', name: 'Confession',       desc: 'Share a secret',      color: '#a78bfa' },
+        { id: 'emotional',    icon: '🌊', name: 'Emotional Support', desc: 'I need to be heard',  color: '#f472b6' },
+        { id: 'apology',      icon: '🕊️', name: 'Apology',          desc: 'Make it right',       color: '#34d399' },
+        { id: 'relationship', icon: '🔥', name: 'Relationship',     desc: 'Heart matters',       color: '#fb923c' },
+        { id: 'study',        icon: '📚', name: 'Study Stress',     desc: 'Academic pressure',   color: '#38bdf8' },
+        { id: 'serious',      icon: '⚡', name: 'Serious Talk',     desc: 'Straight talk',       color: '#e11d48' },
+      ];
+
+      /* ── Init ── */
+      function init() {
+        // Check Supabase config
+        isDemo = !DB.isConfigured();
+        if (isDemo) {
+          document.getElementById('demo-banner').classList.remove('hidden');
+          document.getElementById('main-page').style.marginTop = '42px';
+        }
+
+        // Start particles
+        const canvas = document.getElementById('bg-canvas');
+        const particles = new ParticleSystem(canvas);
+        particles.start();
+
+        // Build purpose grid
+        buildPurposeGrid();
+
+        // Init timer options
+        initTimerOptions();
+
+        // Bind events
+        bindEvents();
+
+        // Hide loader
+        hideLoader();
+
+        // Init toast
+        Toast.init();
+      }
+
+      /* ── Purpose Grid ── */
+      function buildPurposeGrid() {
+        const grid = document.getElementById('purpose-grid');
+        grid.innerHTML = PURPOSES.map(p => `
+          <button class="purpose-card" data-id="${p.id}" data-color="${p.color}" style="--purpose-accent:${p.color}">
+            <span class="purpose-icon">${p.icon}</span>
+            <span class="purpose-name">${p.name}</span>
+            <span class="purpose-desc">${p.desc}</span>
+          </button>
+        `).join('');
+
+        grid.querySelectorAll('.purpose-card').forEach(card => {
+          card.addEventListener('click', () => {
+            grid.querySelectorAll('.purpose-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedPurpose = card.dataset.id;
+            document.getElementById('confirm-purpose').disabled = false;
+          });
+        });
+      }
+
+      /* ── Timer Options ── */
+      function initTimerOptions() {
+        const opts = document.querySelectorAll('.timer-option');
+        // Default 60 minutes active
+        opts.forEach(opt => {
+          opt.classList.toggle('active', opt.dataset.minutes === '60');
+          opt.addEventListener('click', () => {
+            opts.forEach(o => o.classList.remove('active'));
+            opt.classList.add('active');
+            selectedMinutes = parseInt(opt.dataset.minutes, 10);
+          });
+        });
+        selectedMinutes = 60;
+      }
+
+      /* ── Bind Events ── */
+      function bindEvents() {
+        // Open Create Modal
+        document.getElementById('btn-create').addEventListener('click', () => openModal('modal-create'));
+
+        // Open Join Modal
+        document.getElementById('btn-join').addEventListener('click', () => openModal('modal-join'));
+
+        // Cancel Create
+        document.getElementById('cancel-create').addEventListener('click', () => closeModal('modal-create'));
+
+        // Cancel Join
+        document.getElementById('cancel-join').addEventListener('click', () => closeModal('modal-join'));
+
+        // Confirm purpose → step 2
+        document.getElementById('confirm-purpose').addEventListener('click', handleConfirmPurpose);
+
+        // Back button in step 2
+        document.getElementById('back-to-purpose').addEventListener('click', () => showStep('step-purpose'));
+
+        // Copy room code
+        document.getElementById('code-display').addEventListener('click', handleCopyCode);
+
+        // Enter room
+        document.getElementById('enter-room-btn').addEventListener('click', handleEnterRoom);
+
+        // Join room
+        document.getElementById('confirm-join').addEventListener('click', handleJoinRoom);
+
+        // Join input: Enter key
+        document.getElementById('join-code-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleJoinRoom();
+        });
+
+        // Auto-uppercase join input
+        document.getElementById('join-code-input').addEventListener('input', (e) => {
+          e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          document.getElementById('join-error').style.display = 'none';
+        });
+
+        // Close modals on backdrop click
+        ['modal-create', 'modal-join'].forEach(id => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target === document.getElementById(id)) closeModal(id);
+          });
+        });
+
+        // Keyboard: Escape closes modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeModal('modal-create');
+            closeModal('modal-join');
+          }
+        });
+      }
+
+      /* ── Modal Helpers ── */
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+        document.body.style.overflow = 'hidden';
+
+        if (id === 'modal-create') {
+          // Reset to step 1
+          showStep('step-purpose');
+          selectedPurpose = null;
+          document.querySelectorAll('.purpose-card').forEach(c => c.classList.remove('selected'));
+          document.getElementById('confirm-purpose').disabled = true;
+        }
+
+        if (id === 'modal-join') {
+          setTimeout(() => document.getElementById('join-code-input').focus(), 300);
+        }
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function showStep(stepId) {
+        document.querySelectorAll('.modal-step').forEach(s => s.classList.add('hidden'));
+        document.getElementById(stepId).classList.remove('hidden');
+      }
+
+      /* ── Create Room Flow ── */
+      async function handleConfirmPurpose() {
+        if (!selectedPurpose) return;
+
+        const btn = document.getElementById('confirm-purpose');
+        btn.disabled = true;
+        btn.textContent = 'Creating…';
+
+        try {
+          generatedCode = generateRoomCode();
+
+          if (!isDemo) {
+            // Try to create in Supabase (retry if code collision)
+            let attempts = 0;
+            while (attempts < 5) {
+              try {
+                await DB.createRoom(generatedCode, selectedPurpose, selectedMinutes);
+                break;
+              } catch(e) {
+                if (e.code === '23505') { // unique violation
+                  generatedCode = generateRoomCode();
+                  attempts++;
+                } else throw e;
+              }
+            }
+          } else {
+            // Demo mode — local store
+            DemoStore.createRoom(generatedCode, selectedPurpose, selectedMinutes);
+          }
+
+          // Display code
+          document.getElementById('generated-code').textContent = generatedCode;
+
+          const purposeObj = PURPOSES.find(p => p.id === selectedPurpose);
+          document.getElementById('selected-purpose-label').innerHTML =
+            `${purposeObj.icon} ${purposeObj.name}`;
+
+          document.getElementById('expiry-label').textContent = formatTimeRemaining(selectedMinutes * 60 * 1000);
+
+          showStep('step-code');
+
+        } catch(err) {
+          console.error('[CreateRoom]', err);
+          Toast.error('Could not create room. Please try again.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Continue →';
+        }
+      }
+
+      /* ── Copy Code ── */
+      async function handleCopyCode() {
+        if (!generatedCode) return;
+        const ok = await copyToClipboard(generatedCode);
+        Toast.success(ok ? '✓ Code copied!' : 'Select and copy the code manually.', 2000);
+      }
+
+      /* ── Enter Room (as creator) ── */
+      function handleEnterRoom() {
+        if (!generatedCode || !selectedPurpose) return;
+
+        const userName = generateAnonymousName();
+        Session.set('room_code',   generatedCode);
+        Session.set('user_name',   userName);
+        Session.set('purpose',     selectedPurpose);
+        Session.set('is_creator',  true);
+        Session.set('demo_mode',   isDemo);
+        Session.set('expires_at',  new Date(Date.now() + selectedMinutes * 60 * 1000).toISOString());
+
+        navigateTo('chat.html');
+      }
+
+      /* ── Join Room ── */
+      async function handleJoinRoom() {
+        const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+        const errorEl = document.getElementById('join-error');
+
+        if (code.length !== 5) {
+          showJoinError('Please enter a valid 5-character room code.');
+          return;
+        }
+
+        const btn = document.getElementById('confirm-join');
+        const spinner = document.getElementById('join-spinner');
+        const btnText = document.getElementById('join-btn-text');
+
+        btn.disabled = true;
+        spinner.classList.remove('hidden');
+        btnText.textContent = 'Checking…';
+        errorEl.style.display = 'none';
+
+        try {
+          let room = null;
+
+          if (!isDemo) {
+            room = await DB.getRoom(code);
+          } else {
+            room = DemoStore.getRoom(code);
+          }
+
+          if (!room) {
+            showJoinError('Room not found or has expired. Please check the code and try again.');
+            return;
+          }
+
+          const userName = generateAnonymousName();
+          const expiresAt = room.expires_at;
+
+          Session.set('room_code',  code);
+          Session.set('user_name',  userName);
+          Session.set('purpose',    room.purpose);
+          Session.set('is_creator', false);
+          Session.set('demo_mode',  isDemo);
+          Session.set('expires_at', expiresAt);
+
+          navigateTo('chat.html');
+
+        } catch(err) {
+          console.error('[JoinRoom]', err);
+          showJoinError('Something went wrong. Please try again.');
+        } finally {
+          btn.disabled = false;
+          spinner.classList.add('hidden');
+          btnText.textContent = 'Join Room';
+        }
+      }
+
+      function showJoinError(msg) {
+        const el = document.getElementById('join-error');
+        el.textContent = msg;
+        el.style.display = 'block';
+      }
+
+      /* ── Navigation with transition ── */
+      function navigateTo(url) {
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.4s ease';
+        setTimeout(() => { window.location.href = url; }, 400);
+      }
+
+      /* ── Boot ── */
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+    })();
+  </script>
+</body>
+</html>

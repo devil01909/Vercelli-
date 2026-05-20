@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Veil — Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* ═══════════════════════════════════════════
+       CHAT PAGE — Layout & Components
+    ═══════════════════════════════════════════ */
+
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* ── Chat Shell ── */
+    .chat-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Chat Header ── */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      padding-top: max(14px, env(safe-area-inset-top));
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .back-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+      background: var(--bg-glass-hover);
+    }
+
+    .room-info {
+      min-width: 0;
+    }
+
+    .room-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .room-purpose-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: 1px solid currentColor;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .room-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Timer */
+    .timer-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      transition: var(--transition);
+    }
+
+    .timer-badge.urgent {
+      border-color: rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.06);
+      animation: pulse-glow 1.5s ease infinite;
+    }
+
+    .timer-badge svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Presence badge */
+    .presence-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Purpose Banner ── */
+    .purpose-banner {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.015);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .purpose-banner .purpose-icon-large {
+      font-size: 1rem;
+    }
+
+    /* ── Messages Area ── */
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      scroll-behavior: smooth;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Scrollbar for messages */
+    .messages-area::-webkit-scrollbar { width: 3px; }
+    .messages-area::-webkit-scrollbar-thumb { background: var(--border); }
+
+    /* ── Empty State ── */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      animation: fadeIn 0.5s ease;
+    }
+
+    .empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 14px;
+      opacity: 0.4;
+    }
+
+    .empty-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .empty-sub {
+      font-size: 0.8rem;
+      line-height: 1.5;
+      max-width: 240px;
+    }
+
+    /* ── Date Separator ── */
+    .date-separator {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0 12px;
+    }
+
+    .date-separator::before,
+    .date-separator::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .date-separator span {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ── Message Bubble ── */
+    .msg-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      animation: msgIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .msg-wrapper {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .msg-wrapper.mine    { flex-direction: row-reverse; }
+    .msg-wrapper.theirs { flex-direction: row; }
+    .msg-wrapper.system { justify-content: center; }
+
+    .msg-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      align-self: flex-end;
+      margin-bottom: 2px;
+    }
+
+    .msg-avatar.invisible { visibility: hidden; }
+
+    .msg-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-width: min(75%, 340px);
+    }
+
+    .mine .msg-content  { align-items: flex-end; }
+    .theirs .msg-content { align-items: flex-start; }
+
+    .msg-sender {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+      word-break: break-word;
+      position: relative;
+      max-width: 100%;
+    }
+
+    /* Mine (right side) */
+    .mine .msg-bubble {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      color: #fff;
+      border-bottom-right-radius: 6px;
+    }
+
+    /* Theirs (left side) */
+    .theirs .msg-bubble {
+      background: rgba(255,255,255,0.06);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 6px;
+    }
+
+    /* Consecutive bubbles from same person */
+    .mine.consecutive .msg-bubble  { border-bottom-right-radius: 18px; border-top-right-radius: 6px; }
+    .theirs.consecutive .msg-bubble { border-bottom-left-radius: 18px; border-top-left-radius: 6px; }
+
+    /* System message */
+    .msg-bubble.system-bubble {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      text-align: center;
+      max-width: 90%;
+    }
+
+    .msg-time {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+      margin-top: 1px;
+    }
+
+    /* ── Typing Indicator ── */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      min-height: 28px;
+      flex-shrink: 0;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .typing-dot {
+      width: 5px;
+      height: 5px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: typingBounce 1.4s ease infinite;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30%            { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* ── Chat Input Area ── */
+    .input-area {
+      border-top: 1px solid var(--border);
+      background: rgba(10,10,10,0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 12px 14px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      flex-shrink: 0;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .message-input-wrapper {
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      transition: var(--transition);
+      min-height: 46px;
+    }
+
+    .message-input-wrapper:focus-within {
+      border-color: rgba(79, 142, 247, 0.45);
+      background: rgba(79, 142, 247, 0.03);
+      box-shadow: 0 0 0 3px rgba(79, 142, 247, 0.08);
+    }
+
+    #message-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      line-height: 1.4;
+      resize: none;
+      max-height: 120px;
+      overflow-y: auto;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    #message-input::placeholder { color: var(--text-muted); }
+    #message-input::-webkit-scrollbar { display: none; }
+
+    .send-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: var(--transition);
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(79, 142, 247, 0.3);
+    }
+
+    .send-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 6px 20px rgba(79, 142, 247, 0.45);
+    }
+
+    .send-btn:active { transform: scale(0.94); }
+
+    .send-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .send-btn svg { width: 18px; height: 18px; }
+
+    /* Cooldown feedback */
+    .cooldown-bar {
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      border-radius: var(--radius-full);
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 0.1s linear;
+      margin-top: 4px;
+    }
+
+    /* ── Connection Banner ── */
+    .connection-banner {
+      padding: 8px 18px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .connection-banner.connected {
+      display: none;
+    }
+
+    .connection-banner.connecting {
+      background: rgba(245, 158, 11, 0.08);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+
+    .connection-banner.disconnected {
+      background: rgba(239, 68, 68, 0.08);
+      border-bottom: 1px solid rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    /* ── Room Code Chip ── */
+    .code-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(79, 142, 247, 0.08);
+      border: 1px solid rgba(79, 142, 247, 0.2);
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent-blue);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .code-chip:hover {
+      background: rgba(79, 142, 247, 0.14);
+    }
+
+    /* ── Report / Options Button ── */
+    .options-menu {
+      position: relative;
+    }
+
+    .options-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      background: #141414;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      min-width: 180px;
+      z-index: 200;
+      box-shadow: var(--shadow-deep);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: var(--transition);
+    }
+
+    .options-dropdown.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .options-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.15s;
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+
+    .options-item:hover { background: var(--bg-glass); color: var(--text-primary); }
+    .options-item.danger { color: var(--danger); }
+    .options-item.danger:hover { background: rgba(239,68,68,0.08); }
+
+    /* ── Expired Overlay ── */
+    .expired-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 9000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+
+    .expired-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .expired-icon {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .expired-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .expired-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      max-width: 300px;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    /* ── Report Confirmation Modal ── */
+    #report-modal .modal {
+      max-width: 380px;
+    }
+
+    /* ── Purpose Color Variables Applied ── */
+    body[data-purpose="advice"]       .msg-wrapper.mine .msg-bubble { background: linear-gradient(135deg, #4f8ef7, #2563eb); }
+    body[data-purpose="confession"]   .msg-wrapper.mine .msg-bubble { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+    body[data-purpose="emotional"]    .msg-wrapper.mine .msg-bubble { background: linear-gradient(135deg, #f472b6, #db2777); }
+    body[data-purpose="apology"]      .msg-wrapper.mine .msg-bubble { background: linear-gradient(135deg, #34d399, #059669); }
+    body[data-purpose="relationship"] .msg-wrapper.mine .msg-bubble { background: linear-gradient(135deg, #fb923c, #ea580c); }
+    body[data-purpose="study"]        .msg-wrapper.mine .msg-bubble { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+    body[data-purpose="serious"]      .msg-wrapper.mine .msg-bubble { background: linear-gradient(135deg, #e11d48, #9f1239); }
+
+    /* Purpose glow orbs */
+    body[data-purpose="confession"]   .orb-1 { background: radial-gradient(circle, #7c3aed, transparent 70%); }
+    body[data-purpose="emotional"]    .orb-1 { background: radial-gradient(circle, #db2777, transparent 70%); }
+    body[data-purpose="apology"]      .orb-1 { background: radial-gradient(circle, #059669, transparent 70%); }
+    body[data-purpose="relationship"] .orb-1 { background: radial-gradient(circle, #ea580c, transparent 70%); }
+    body[data-purpose="study"]        .orb-2 { background: radial-gradient(circle, #0284c7, transparent 70%); }
+    body[data-purpose="serious"]      .orb-1 { background: radial-gradient(circle, #9f1239, transparent 70%); }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .msg-content { max-width: 82%; }
+      .room-purpose-badge { display: none; }
+      .messages-area { padding: 14px 12px; }
+      .input-area { padding: 10px 10px; }
+      .chat-header { padding: 12px 12px; }
+    }
+
+    @media (min-width: 760px) {
+      .chat-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: 0 0 80px rgba(0,0,0,0.6);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Page Loader ── -->
+  <div id="page-loader">
+    <div class="loader-logo text-gradient">veil</div>
+    <div class="loader-bar"><div class="loader-progress"></div></div>
+    <p style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Connecting to room…</p>
+  </div>
+
+  <!-- ── Toast Container ── -->
+  <div id="toast-container"></div>
+
+  <!-- ── Animated Background ── -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- ── Room Expired Overlay ── -->
+  <div class="expired-overlay" id="expired-overlay">
+    <div class="expired-icon">⌛</div>
+    <h2 class="expired-title">This room has ended.</h2>
+    <p class="expired-desc">The conversation has expired and all messages have been cleared. No records remain.</p>
+    <button class="btn btn-primary btn-lg" onclick="navigateHome()">Return to Veil</button>
+  </div>
+
+  <!-- ── Report Confirmation Modal ── -->
+  <div class="modal-backdrop" id="report-modal">
+    <div class="modal">
+      <h2 class="modal-title">Report this conversation?</h2>
+      <p class="modal-desc">
+        If this conversation contains harmful, threatening, or abusive content, you can flag it.
+        The room code will be logged. No personal data is stored.
+      </p>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost w-full" id="cancel-report">Cancel</button>
+        <button class="btn btn-danger w-full" id="confirm-report">Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Leave Room Confirmation Modal ── -->
+  <div class="modal-backdrop" id="leave-modal">
+    <div class="modal">
+      <h2 class="modal-title">Leave this room?</h2>
+      <p class="modal-desc">
+        You'll exit the conversation. If you created this room, the code remains valid for others to join until it expires.
+      </p>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost w-full" id="cancel-leave">Stay</button>
+        <button class="btn btn-danger w-full" id="confirm-leave">Leave Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main Chat Shell ── -->
+  <div class="chat-shell" id="chat-shell">
+
+    <!-- ── Connection Banner ── -->
+    <div class="connection-banner connecting" id="connection-banner">
+      <div class="spinner" style="width:14px;height:14px;"></div>
+      <span id="connection-text">Connecting…</span>
+    </div>
+
+    <!-- ── Chat Header ── -->
+    <header class="chat-header">
+      <div class="header-left">
+        <button class="back-btn" id="back-btn" title="Leave room">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <div class="room-info">
+          <div class="room-name">
+            <span id="header-purpose-icon">💬</span>
+            <span id="header-purpose-name">Room</span>
+            <span class="room-purpose-badge" id="purpose-badge">—</span>
+          </div>
+          <div class="room-meta">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="presence-text">Connecting…</span>
+            <span>·</span>
+            <div class="code-chip" id="code-chip" title="Copy room code">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="code-chip-text">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Timer -->
+        <div class="timer-badge" id="timer-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span id="timer-text">—</span>
+        </div>
+
+        <!-- Options Menu -->
+        <div class="options-menu">
+          <button class="btn btn-ghost btn-icon" id="options-btn" title="Options">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>
+            </svg>
+          </button>
+          <div class="options-dropdown" id="options-dropdown">
+            <button class="options-item" id="opt-copy-code">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy Room Code
+            </button>
+            <button class="options-item" id="opt-my-name">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Your Identity
+            </button>
+            <button class="options-item danger" id="opt-report">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              Report Conversation
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Purpose Banner ── -->
+    <div class="purpose-banner" id="purpose-banner">
+      <span class="purpose-icon-large" id="banner-icon">💬</span>
+      <span id="banner-text">This is an anonymous space. Be honest. Be kind.</span>
+    </div>
+
+    <!-- ── Messages Area ── -->
+    <div class="messages-area" id="messages-area" role="log" aria-live="polite" aria-label="Messages">
+      <!-- Messages rendered by JS -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon" id="empty-icon">💬</div>
+        <div class="empty-title">The room is ready.</div>
+        <div class="empty-sub" id="empty-sub">Share the room code and start the conversation when you're ready.</div>
+      </div>
+    </div>
+
+    <!-- ── Typing Indicator ── -->
+    <div class="typing-indicator" id="typing-indicator" style="visibility:hidden;">
+      <div class="typing-dots">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+      <span id="typing-text">Someone is typing…</span>
+    </div>
+
+    <!-- ── Chat Input ── -->
+    <div class="input-area">
+      <div class="input-row">
+        <div class="message-input-wrapper">
+          <textarea
+            id="message-input"
+            placeholder="Type something honest…"
+            rows="1"
+            maxlength="800"
+            aria-label="Message input"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="true"
+          ></textarea>
+        </div>
+        <button class="send-btn" id="send-btn" title="Send message" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="cooldown-bar" id="cooldown-bar"></div>
+    </div>
+
+  </div><!-- /.chat-shell -->
+
+  <!-- ── Scripts ── -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="app.js"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    /* ══════════════════════════════════════════════════════════
+       CHAT PAGE CONTROLLER
+       Handles all real-time chat, UI rendering, and cleanup
+    ══════════════════════════════════════════════════════════ */
+    (function() {
+      'use strict';
+
+      const { generateAnonymousName, ParticleSystem, Toast, Session, ToxicityFilter, RateLimiter, hideLoader, copyToClipboard, formatTime, formatTimeRemaining, DemoStore } = window.VeilApp;
+      const DB = window.SupabaseDB;
+
+      /* ── Session Data ── */
+      const roomCode  = Session.get('room_code');
+      const userName  = Session.get('user_name')  || generateAnonymousName();
+      const purpose   = Session.get('purpose')    || 'serious';
+      const isCreator = Session.get('is_creator') || false;
+      const isDemo    = Session.get('demo_mode')  || false;
+      const expiresAt = Session.get('expires_at') ? new Date(Session.get('expires_at')) : new Date(Date.now() + 3600000);
+
+      /* ── Validate Session ── */
+      if (!roomCode) {
+        window.location.replace('index.html');
+        return;
+      }
+
+      /* ── State ── */
+      let messageChannel  = null;
+      let presenceChannel = null;
+      let typingChannel   = null;
+      let typingTimer     = null;
+      let timerInterval   = null;
+      let isTyping        = false;
+      let otherTypers     = new Set();
+      let typingClearTimers = {};
+      let onlineUsers     = new Set([userName]);
+      let lastSenderName  = null;
+      let msgCount        = 0;
+      let isExpired       = false;
+      let optionsOpen     = false;
+
+      const rateLimiter = new RateLimiter(4, 6000); // 4 messages per 6 seconds
+
+      /* ── Purpose Config ── */
+      const PURPOSES = {
+        advice:       { icon: '💡', name: 'Advice',           color: '#4f8ef7', banner: 'Seeking clarity together. Take your time.' },
+        confession:   { icon: '🤍', name: 'Confession',       color: '#a78bfa', banner: 'This is a safe space. No judgment here.' },
+        emotional:    { icon: '🌊', name: 'Emotional Support', color: '#f472b6', banner: 'You are heard. Be as honest as you need.' },
+        apology:      { icon: '🕊️', name: 'Apology',          color: '#34d399', banner: 'Courage brought you here. That matters.' },
+        relationship: { icon: '🔥', name: 'Relationship',     color: '#fb923c', banner: 'Speak from the heart. Listen to understand.' },
+        study:        { icon: '📚', name: 'Study Stress',     color: '#38bdf8', banner: 'You are not alone in feeling this pressure.' },
+        serious:      { icon: '⚡', name: 'Serious Talk',     color: '#e11d48', banner: 'Honesty is the only rule here.' },
+      };
+
+      const purposeConfig = PURPOSES[purpose] || PURPOSES.serious;
+
+      /* ── DOM References ── */
+      const DOM = {
+        messagesArea:      document.getElementById('messages-area'),
+        emptyState:        document.getElementById('empty-state'),
+        emptyIcon:         document.getElementById('empty-icon'),
+        emptySubtitle:     document.getElementById('empty-sub'),
+        messageInput:      document.getElementById('message-input'),
+        sendBtn:           document.getElementById('send-btn'),
+        typingIndicator:   document.getElementById('typing-indicator'),
+        typingText:        document.getElementById('typing-text'),
+        timerBadge:        document.getElementById('timer-badge'),
+        timerText:         document.getElementById('timer-text'),
+        statusDot:         document.getElementById('status-dot'),
+        presenceText:      document.getElementById('presence-text'),
+        codeChip:          document.getElementById('code-chip'),
+        codeChipText:      document.getElementById('code-chip-text'),
+        headerPurposeIcon: document.getElementById('header-purpose-icon'),
+        headerPurposeName: document.getElementById('header-purpose-name'),
+        purposeBadge:      document.getElementById('purpose-badge'),
+        purposeBanner:     document.getElementById('purpose-banner'),
+        bannerIcon:        document.getElementById('banner-icon'),
+        bannerText:        document.getElementById('banner-text'),
+        connectionBanner:  document.getElementById('connection-banner'),
+        connectionText:    document.getElementById('connection-text'),
+        cooldownBar:       document.getElementById('cooldown-bar'),
+        backBtn:           document.getElementById('back-btn'),
+        optionsBtn:        document.getElementById('options-btn'),
+        optionsDropdown:   document.getElementById('options-dropdown'),
+        optCopyCode:       document.getElementById('opt-copy-code'),
+        optMyName:         document.getElementById('opt-my-name'),
+        optReport:         document.getElementById('opt-report'),
+        expiredOverlay:    document.getElementById('expired-overlay'),
+        reportModal:       document.getElementById('report-modal'),
+        cancelReport:      document.getElementById('cancel-report'),
+        confirmReport:     document.getElementById('confirm-report'),
+        leaveModal:        document.getElementById('leave-modal'),
+        cancelLeave:       document.getElementById('cancel-leave'),
+        confirmLeave:      document.getElementById('confirm-leave'),
+      };
+
+      /* ══════════════════════════════════════════
+         INIT
+      ══════════════════════════════════════════ */
+      async function init() {
+        // Apply purpose theme
+        document.body.setAttribute('data-purpose', purpose);
+        applyPurposeUI();
+
+        // Start particles
+        const canvas = document.getElementById('bg-canvas');
+        const particles = new ParticleSystem(canvas);
+        particles.start();
+
+        // Init toast
+        Toast.init();
+
+        // Setup UI
+        setupHeader();
+        setupInput();
+        setupOptions();
+        setupModals();
+
+        // Start timer
+        startExpiryTimer();
+
+        // Connect realtime
+        await connectToRoom();
+
+        // Hide loader
+        hideLoader();
+      }
+
+      /* ══════════════════════════════════════════
+         APPLY PURPOSE THEME
+      ══════════════════════════════════════════ */
+      function applyPurposeUI() {
+        DOM.headerPurposeIcon.textContent = purposeConfig.icon;
+        DOM.headerPurposeName.textContent = purposeConfig.name;
+        DOM.purposeBadge.textContent = purposeConfig.name;
+        DOM.purposeBadge.style.color = purposeConfig.color;
+        DOM.purposeBadge.style.borderColor = purposeConfig.color + '60';
+
+        DOM.bannerIcon.textContent = purposeConfig.icon;
+        DOM.bannerText.textContent = purposeConfig.banner;
+
+        DOM.emptyIcon.textContent = purposeConfig.icon;
+
+        // Title
+        document.title = `Veil — ${purposeConfig.name} Room`;
+      }
+
+      /* ══════════════════════════════════════════
+         HEADER SETUP
+      ══════════════════════════════════════════ */
+      function setupHeader() {
+        DOM.codeChipText.textContent = roomCode;
+        DOM.codeChip.addEventListener('click', () => handleCopyCode());
+      }
+
+      /* ══════════════════════════════════════════
+         EXPIRY TIMER
+      ══════════════════════════════════════════ */
+      function startExpiryTimer() {
+        function updateTimer() {
+          const remaining = expiresAt - Date.now();
+
+          if (remaining <= 0) {
+            clearInterval(timerInterval);
+            DOM.timerText.textContent = 'Expired';
+            handleRoomExpired();
+            return;
+          }
+
+          DOM.timerText.textContent = formatTimeRemaining(remaining);
+
+          // Urgent styling when < 5 minutes
+          if (remaining < 5 * 60 * 1000) {
+            DOM.timerBadge.classList.add('urgent');
+          } else {
+            DOM.timerBadge.classList.remove('urgent');
+          }
+
+          // Warning toast at 5 min
+          if (remaining < 5 * 60 * 1000 + 1000 && remaining > 5 * 60 * 1000 - 1000) {
+            Toast.info('⏱ Room expires in 5 minutes.', 5000);
+          }
+          // Warning toast at 1 min
+          if (remaining < 60 * 1000 + 1000 && remaining > 60 * 1000 - 1000) {
+            Toast.error('⚠️ Room expires in 1 minute!', 5000);
+          }
+        }
+
+        updateTimer();
+        timerInterval = setInterval(updateTimer, 1000);
+      }
+
+      /* ══════════════════════════════════════════
+         ROOM EXPIRED
+      ══════════════════════════════════════════ */
+      function handleRoomExpired() {
+        if (isExpired) return;
+        isExpired = true;
+        DOM.expiredOverlay.classList.add('show');
+        setConnectionStatus('disconnected', 'Room expired');
+        cleanup();
+      }
+
+      /* ══════════════════════════════════════════
+         CONNECT TO ROOM (Supabase or Demo)
+      ══════════════════════════════════════════ */
+      async function connectToRoom() {
+        setConnectionStatus('connecting', 'Connecting…');
+
+        if (isDemo || !DB.isConfigured()) {
+          await connectDemoMode();
+          return;
+        }
+
+        try {
+          // Verify room exists
+          const room = await DB.getRoom(roomCode);
+          if (!room) {
+            Toast.error('Room not found or has expired.');
+            setTimeout(() => window.location.replace('index.html'), 2000);
+            return;
+          }
+
+          // Load existing messages
+          const existingMessages = await DB.getMessages(roomCode);
+          existingMessages.forEach(msg => renderMessage(msg, false));
+          scrollToBottom(false);
+
+          // Subscribe to new messages
+          messageChannel = DB.subscribeToMessages(roomCode, (msg) => {
+            // Deduplicate: don't re-render messages we already have
+            if (!document.querySelector(`[data-msg-id="${msg.id}"]`)) {
+              renderMessage(msg, true);
+              scrollToBottom();
+            }
+          });
+
+          // Subscribe to presence
+          presenceChannel = DB.subscribeToPresence(roomCode, userName, (users) => {
+            onlineUsers = new Set(users);
+            updatePresenceUI();
+          });
+
+          // Subscribe to typing
+          typingChannel = DB.subscribeToTyping(roomCode, userName, (typerName, typing) => {
+            handleRemoteTyping(typerName, typing);
+          });
+
+          setConnectionStatus('connected', 'Connected');
+
+          // Send join system message
+          if (isCreator) {
+            sendSystemMessage(`Room created for ${purposeConfig.name}. Be honest. Be kind.`);
+          } else {
+            sendSystemMessage(`${userName} joined the conversation.`);
+          }
+
+        } catch(err) {
+          console.error('[Connect]', err);
+          setConnectionStatus('disconnected', 'Connection failed — retrying…');
+          // Fallback to demo mode if connection fails
+          setTimeout(() => connectDemoMode(), 2000);
+        }
+      }
+
+      /* ── Demo/Offline Mode ── */
+      async function connectDemoMode() {
+        // Small artificial delay for realism
+        await new Promise(r => setTimeout(r, 800));
+        setConnectionStatus('connected', 'Local demo mode');
+
+        const existing = DemoStore.getMessages(roomCode);
+        existing.forEach(msg => renderMessage(msg, false));
+        scrollToBottom(false);
+
+        // Subscribe to demo messages
+        const sub = DemoStore.subscribe(roomCode, (msg) => {
+          if (!document.querySelector(`[data-msg-id="${msg.id}"]`)) {
+            renderMessage(msg, true);
+            scrollToBottom();
+          }
+        });
+
+        // Store unsub fn
+        messageChannel = { unsubscribe: () => sub.unsubscribe() };
+
+        if (isCreator) {
+          addDemoSystemMessage(`${purposeConfig.icon} Room created for "${purposeConfig.name}". Be honest. Be kind.`);
+        } else {
+          addDemoSystemMessage(`${userName} joined the conversation.`);
+        }
+
+        // Update presence manually
+        setTimeout(() => {
+          DOM.presenceText.textContent = 'Just you • demo mode';
+          DOM.statusDot.className = 'status-dot online';
+        }, 1000);
+      }
+
+      /* ── Add demo system message ── */
+      function addDemoSystemMessage(text) {
+        const msg = {
+          id: `sys-${Date.now()}`,
+          room_code: roomCode,
+          sender_name: 'System',
+          content: text,
+          is_system: true,
+          created_at: new Date().toISOString()
+        };
+        DemoStore.addMessage(roomCode, msg);
+      }
+
+      /* ══════════════════════════════════════════
+         SEND SYSTEM MESSAGE
+      ══════════════════════════════════════════ */
+      async function sendSystemMessage(text) {
+        try {
+          if (isDemo || !DB.isConfigured()) {
+            addDemoSystemMessage(text);
+          } else {
+            await DB.sendMessage(roomCode, 'System', text, true);
+          }
+        } catch(e) {
+          console.warn('[SystemMsg]', e);
+        }
+      }
+
+      /* ══════════════════════════════════════════
+         RENDER MESSAGE
+      ══════════════════════════════════════════ */
+      function renderMessage(msg, animated = true) {
+        // Hide empty state
+        if (DOM.emptyState) {
+          DOM.emptyState.style.display = 'none';
+        }
+
+        // System message
+        if (msg.is_system) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'msg-wrapper system';
+          wrapper.setAttribute('data-msg-id', msg.id);
+          if (animated) wrapper.classList.add('msg-group');
+          wrapper.innerHTML = `<div class="msg-bubble system-bubble">${escapeHtml(msg.content)}</div>`;
+          DOM.messagesArea.appendChild(wrapper);
+          msgCount++;
+          return;
+        }
+
+        const isMine       = msg.sender_name === userName;
+        const sideClass    = isMine ? 'mine' : 'theirs';
+        const isConsecutive = lastSenderName === msg.sender_name;
+        const consecutiveClass = isConsecutive ? 'consecutive' : '';
+
+        lastSenderName = msg.sender_name;
+        msgCount++;
+
+        // Generate avatar initials
+        const nameParts = msg.sender_name.split(' ');
+        const initials  = nameParts.length >= 2
+          ? nameParts[1][0]
+          : nameParts[0][0];
+
+        const groupDiv = document.createElement('div');
+        groupDiv.className = `msg-group`;
+        groupDiv.setAttribute('data-msg-id', msg.id);
+
+        const wrapperDiv = document.createElement('div');
+        wrapperDiv.className = `msg-wrapper ${sideClass} ${consecutiveClass}`;
+
+        // Avatar (only for "theirs" and first in group)
+        const avatarHtml = !isMine
+          ? `<div class="msg-avatar${isConsecutive ? ' invisible' : ''}" title="${escapeHtml(msg.sender_name)}">${initials.toUpperCase()}</div>`
+          : '';
+
+        // Show sender name only for "theirs" and not consecutive
+        const senderHtml = !isMine && !isConsecutive
+          ? `<div class="msg-sender">${escapeHtml(msg.sender_name)}</div>`
+          : '';
+
+        const timeStr = formatTime(msg.created_at);
+
+        wrapperDiv.innerHTML = `
+          ${avatarHtml}
+          <div class="msg-content">
+            ${senderHtml}
+            <div class="msg-bubble">${escapeHtml(msg.content)}</div>
+            <div class="msg-time">${timeStr}</div>
+          </div>
+        `;
+
+        groupDiv.appendChild(wrapperDiv);
+        DOM.messagesArea.appendChild(groupDiv);
+
+        if (!animated) {
+          groupDiv.style.animation = 'none';
+        }
+      }
+
+      /* ══════════════════════════════════════════
+         SEND MESSAGE
+      ══════════════════════════════════════════ */
+      async function sendMessage() {
+        const text = DOM.messageInput.value.trim();
+        if (!text || isExpired) return;
+
+        // Rate limit check
+        if (!rateLimiter.canSend()) {
+          const remainMs = rateLimiter.getRemainingMs();
+          Toast.error(`Slow down — wait ${Math.ceil(remainMs / 1000)}s`, 2000);
+          animateCooldown(remainMs);
+          return;
+        }
+
+        // Toxicity check
+        const toxCheck = ToxicityFilter.check(text);
+        if (!toxCheck.clean) {
+          Toast.error(toxCheck.reason, 3000);
+          return;
+        }
+
+        // Max length
+        if (text.length > 800) {
+          Toast.error('Message too long (800 chars max).', 2000);
+          return;
+        }
+
+        // Clear input immediately
+        DOM.messageInput.value = '';
+        autoResizeTextarea();
+        DOM.sendBtn.disabled = true;
+        stopTyping();
+
+        const msg = {
+          id:          `local-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          room_code:   roomCode,
+          sender_name: userName,
+          content:     text,
+          is_system:   false,
+          created_at:  new Date().toISOString()
+        };
+
+        try {
+          if (isDemo || !DB.isConfigured()) {
+            DemoStore.addMessage(roomCode, msg);
+          } else {
+            const saved = await DB.sendMessage(roomCode, userName, text, false);
+            msg.id = saved.id; // update with server ID
+            // Render immediately (optimistic) — realtime will also fire but we deduplicate
+            renderMessage(msg, true);
+            scrollToBottom();
+            return; // realtime subscription will handle the rest, but we optimistically render
+          }
+          // Demo: DemoStore listener will call renderMessage
+        } catch(err) {
+          console.error('[SendMsg]', err);
+          Toast.error('Message not sent. Try again.', 2500);
+        }
+      }
+
+      /* ── Cooldown Bar Animation ── */
+      function animateCooldown(ms) {
+        const bar = DOM.cooldownBar;
+        bar.style.transform = 'scaleX(1)';
+        bar.style.transition = 'none';
+        requestAnimationFrame(() => {
+          bar.style.transition = `transform ${ms}ms linear`;
+          bar.style.transform = 'scaleX(0)';
+        });
+      }
+
+      /* ══════════════════════════════════════════
+         INPUT SETUP
+      ══════════════════════════════════════════ */
+      function setupInput() {
+        const input = DOM.messageInput;
+
+        // Auto-resize textarea
+        input.addEventListener('input', () => {
+          autoResizeTextarea();
+          DOM.sendBtn.disabled = input.value.trim().length === 0;
+          handleTypingStart();
+        });
+
+        // Send on Enter (not Shift+Enter)
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (!DOM.sendBtn.disabled) sendMessage();
+          }
+        });
+
+        // Send button
+        DOM.sendBtn.addEventListener('click', sendMessage);
+
+        // Prevent send button from losing focus on mobile tap
+        DOM.sendBtn.addEventListener('mousedown', (e) => e.preventDefault());
+      }
+
+      function autoResizeTextarea() {
+        const ta = DOM.messageInput;
+        ta.style.height = 'auto';
+        ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+      }
+
+      /* ══════════════════════════════════════════
+         TYPING INDICATOR
+      ══════════════════════════════════════════ */
+      function handleTypingStart() {
+        if (!isTyping) {
+          isTyping = true;
+          broadcastTypingStatus(true);
+        }
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => stopTyping(), 2500);
+      }
+
+      function stopTyping() {
+        if (isTyping) {
+          isTyping = false;
+          broadcastTypingStatus(false);
+        }
+        clearTimeout(typingTimer);
+      }
+
+      function broadcastTypingStatus(typing) {
+        if (isDemo || !DB.isConfigured() || !typingChannel) return;
+        try {
+          DB.broadcastTyping(typingChannel, userName, typing);
+        } catch(e) {}
+      }
+
+      function handleRemoteTyping(typerName, typing) {
+        // Clear previous clear timer for this typer
+        if (typingClearTimers[typerName]) {
+          clearTimeout(typingClearTimers[typerName]);
+        }
+
+        if (typing) {
+          otherTypers.add(typerName);
+          // Auto-clear after 3.5s
+          typingClearTimers[typerName] = setTimeout(() => {
+            otherTypers.delete(typerName);
+            updateTypingUI();
+          }, 3500);
+        } else {
+          otherTypers.delete(typerName);
+        }
+
+        updateTypingUI();
+      }
+
+      function updateTypingUI() {
+        const typers = Array.from(otherTypers);
+        if (typers.length === 0) {
+          DOM.typingIndicator.style.visibility = 'hidden';
+        } else {
+          DOM.typingIndicator.style.visibility = 'visible';
+          const names = typers.slice(0, 2).join(' & ');
+          DOM.typingText.textContent = `${names} ${typers.length === 1 ? 'is' : 'are'} typing…`;
+        }
+      }
+
+      /* ══════════════════════════════════════════
+         PRESENCE UI
+      ══════════════════════════════════════════ */
+      function updatePresenceUI() {
+        const count = onlineUsers.size;
+        if (count <= 1) {
+          DOM.presenceText.textContent = 'Waiting for others…';
+        } else {
+          DOM.presenceText.textContent = `${count} in room`;
+        }
+      }
+
+      /* ══════════════════════════════════════════
+         CONNECTION STATUS
+      ══════════════════════════════════════════ */
+      function setConnectionStatus(status, label) {
+        const banner = DOM.connectionBanner;
+        const dot    = DOM.statusDot;
+
+        banner.className = `connection-banner ${status}`;
+        DOM.connectionText.textContent = label;
+
+        dot.className = `status-dot ${status === 'connected' ? 'online' : status === 'connecting' ? 'connecting' : 'offline'}`;
+
+        if (status === 'connected') {
+          DOM.presenceText.textContent = `${onlineUsers.size} in room`;
+        }
+      }
+
+      /* ══════════════════════════════════════════
+         OPTIONS MENU
+      ══════════════════════════════════════════ */
+      function setupOptions() {
+        DOM.optionsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          optionsOpen = !optionsOpen;
+          DOM.optionsDropdown.classList.toggle('open', optionsOpen);
+        });
+
+        document.addEventListener('click', () => {
+          if (optionsOpen) {
+            optionsOpen = false;
+            DOM.optionsDropdown.classList.remove('open');
+          }
+        });
+
+        DOM.optCopyCode.addEventListener('click', handleCopyCode);
+        DOM.optMyName.addEventListener('click', () => {
+          Toast.info(`You are: ${userName}`, 4000);
+        });
+        DOM.optReport.addEventListener('click', () => {
+          DOM.reportModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        });
+      }
+
+      /* ══════════════════════════════════════════
+         MODALS
+      ══════════════════════════════════════════ */
+      function setupModals() {
+        // Report
+        DOM.cancelReport.addEventListener('click', () => {
+          DOM.reportModal.classList.remove('open');
+          document.body.style.overflow = '';
+        });
+
+        DOM.confirmReport.addEventListener('click', () => {
+          // In a real app, log this to your database/logging system
+          console.warn(`[REPORT] Room ${roomCode} reported by ${userName} at ${new Date().toISOString()}`);
+          DOM.reportModal.classList.remove('open');
+          document.body.style.overflow = '';
+          Toast.success('Conversation reported. Thank you.', 4000);
+        });
+
+        // Leave
+        DOM.backBtn.addEventListener('click', () => {
+          DOM.leaveModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+        });
+
+        DOM.cancelLeave.addEventListener('click', () => {
+          DOM.leaveModal.classList.remove('open');
+          document.body.style.overflow = '';
+        });
+
+        DOM.confirmLeave.addEventListener('click', () => {
+          cleanup();
+          navigateHome();
+        });
+
+        // Backdrop clicks
+        [DOM.reportModal, DOM.leaveModal].forEach(modal => {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+              modal.classList.remove('open');
+              document.body.style.overflow = '';
+            }
+          });
+        });
+
+        // Escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            DOM.reportModal.classList.remove('open');
+            DOM.leaveModal.classList.remove('open');
+            document.body.style.overflow = '';
+          }
+        });
+      }
+
+      /* ══════════════════════════════════════════
+         COPY CODE
+      ══════════════════════════════════════════ */
+      async function handleCopyCode() {
+        const ok = await copyToClipboard(roomCode);
+        Toast.success(ok ? `✓ Code copied: ${roomCode}` : `Room code: ${roomCode}`, 2500);
+      }
+
+      /* ══════════════════════════════════════════
+         SCROLL TO BOTTOM
+      ══════════════════════════════════════════ */
+      function scrollToBottom(smooth = true) {
+        const area = DOM.messagesArea;
+        if (smooth) {
+          area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' });
+        } else {
+          area.scrollTop = area.scrollHeight;
+        }
+      }
+
+      /* ══════════════════════════════════════════
+         CLEANUP ON LEAVE
+      ══════════════════════════════════════════ */
+      function cleanup() {
+        clearInterval(timerInterval);
+        clearTimeout(typingTimer);
+        stopTyping();
+
+        try {
+          if (messageChannel)  messageChannel.unsubscribe?.();
+          if (presenceChannel) presenceChannel.unsubscribe?.();
+          if (typingChannel)   typingChannel.unsubscribe?.();
+        } catch(e) {}
+
+        Session.clear();
+      }
+
+      /* ══════════════════════════════════════════
+         NAVIGATE HOME
+      ══════════════════════════════════════════ */
+      function navigateHome() {
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.4s ease';
+        setTimeout(() => window.location.replace('index.html'), 400);
+      }
+
+      window.navigateHome = navigateHome;
+
+      /* ══════════════════════════════════════════
+         ESCAPE HTML (XSS prevention)
+      ══════════════════════════════════════════ */
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(text));
+        return div.innerHTML;
+      }
+
+      /* ══════════════════════════════════════════
+         PAGE VISIBILITY (reconnect on return)
+      ══════════════════════════════════════════ */
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !isExpired) {
+          // Silently verify room still active
+          if (!isDemo && DB.isConfigured()) {
+            DB.getRoom(roomCode).then(room => {
+              if (!room) handleRoomExpired();
+            }).catch(() => {});
+          }
+        }
+      });
+
+      /* ══════════════════════════════════════════
+         UNLOAD CLEANUP
+      ══════════════════════════════════════════ */
+      window.addEventListener('beforeunload', () => {
+        stopTyping();
+      });
+
+      /* ── BOOT ── */
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+    })();
+  </script>
+</body>
+</html>
